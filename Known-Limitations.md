@@ -1,35 +1,44 @@
-# 已知限制
+# Known Limitations
 
-## 图形
+## Graphics
 
-- 抽象层没有 scissor / stencil，裁剪全部在 CPU 顶点阶段完成；
-- Compute 管线、Storage Buffer、可写纹理尚未接入；
-- SDL3 后端暂未暴露 MSAA 开关；
-- `SDL3Swapchain` 仍直接查询窗口尺寸（设备线程路径）。
+- The abstraction layer has no scissor or stencil; all clipping is CPU vertex
+  clipping.
+- Compute pipelines, storage buffers and writable textures are not wired up yet.
+- The SDL3 backend does not expose an MSAA switch yet.
+- `SDL3Swapchain` still queries the window size directly (device-thread path).
 
 ## ShaderContainer
 
-- 材质 pass 与主 pass 在同一条队列上：fence 只决定“何时呈现已完成的结果”，
-  不是 GPU 层面的并行渲染；真正的并发需要多队列支持；
-- 材质内容只应用容器自身裁剪；祖级裁剪由合成 quad 完成；
-- 着色器固定接收 32 字节顶点布局（位置 / 颜色 / UV）。
+- The material pass and the main pass share one queue: fences decide *when* a
+  completed result is presented, not whether rendering runs in parallel. True
+  concurrency needs multi-queue support.
+- Material content only applies the container's own clip; ancestor clipping is
+  done on the composited quad.
+- Shaders always receive the fixed 32-byte vertex layout (position / colour / UV).
 
-## 裁剪
+## Clipping
 
-- 裁剪区是凸多边形；多级裁剪在屏幕空间求交；
-- 祖先裁剪相对祖先固定，容器自身裁剪随容器旋转。
+- The clip region is a convex polygon; multi-level clipping is intersected in
+  screen space.
+- Ancestor clips are fixed relative to the ancestor; a container's own clip
+  rotates with the container.
 
-## 输入
+## Input
 
-- 相对鼠标模式的光标位置由增量累加维护，合成事件测试需要 `--noRelativeMouse`；
-- 多指手势 / 捏合尚未实现；
-- 触摸在嵌套窗口中被转换为鼠标事件，但通过 `IsTouch` 保留触摸语义。
+- In relative-mouse mode the cursor position is accumulated from deltas; synthetic
+  event tests need `--noRelativeMouse`.
+- Multi-finger gestures / pinch zoom are not implemented.
+- Touch inside nested windows is converted to mouse events but keeps its meaning
+  through the `IsTouch` marker.
 
-## 音频
+## Audio
 
-- 音频系统仍是旧实现，重写尚未开始。
+- The audio system is still the old implementation; the rewrite has not started.
 
-## 平台
+## Platform
 
-- SDL2 后端只有窗口 + 事件可用，接不上渲染后端（见项目文件注释）；
-- Wayland 下部分合成器不支持窗口图标（`xdg-toplevel-icon-v1`）。
+- The SDL2 backend only provides window and events; it cannot drive a rendering
+  backend (see the project file comment).
+- On Wayland some compositors do not support window icons
+  (`xdg-toplevel-icon-v1`).

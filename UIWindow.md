@@ -1,6 +1,7 @@
-# UIWindow（嵌套窗口）
+# Nested Windows (UIWindow)
 
-`UIWindow` 同时是 `UIWidget`、`IWindow`、`IGraphicsDevice` 和 `IHost`，用来在 UI 里再开一层“窗口”。
+`UIWindow` is a `UIWidget`, an `IWindow`, an `IGraphicsDevice` and an `IHost` at
+the same time. It opens another window layer inside a UI.
 
 ```csharp
 var window = new UIWindow(
@@ -13,47 +14,56 @@ var window = new UIWindow(
     Origin = new Vector2(0.5f, 0.5f),
 };
 
-((IWindow)window).Size = new Vector2(300, 220); // 逻辑尺寸
+((IWindow)window).Size = new Vector2(300, 220); // logical size
 
 window.Root.AddChild(new UIInput(fontManager) { /* ... */ });
 root.AddChild(window);
 ```
 
-## 三层身份
+## Three identities
 
-- **Widget**：父 UI 树里的一个叶子，把交换链材质合成成一个 quad；
-- **Window**：向嵌套 Root 暴露尺寸、焦点、事件、resize/close；
-- **Device**：从父设备派生 `VirtualGPUDevice`，嵌套层创建的资源归窗口所有，窗口释放时回收。
+- **Widget** — a leaf in the parent UI tree that composites its swapchain
+  material as one quad.
+- **Window** — exposes size, focus, events, resize and close to the nested root.
+- **Device** — derives a `VirtualGPUDevice` from the parent device; resources
+  created by the nested layer belong to the window and are released with it.
 
-## 嵌套 Root
+## Nested root
 
-- `Root` 不属于父 UI 树，由窗口自己按逻辑尺寸排版、渲染进交换链；
-- 输入事件由父级路由转发，坐标自动换算到窗口逻辑坐标；
-- 焦点、鼠标悬停、触摸都会转发，触摸按鼠标事件处理但保留 `IsTouch` 标记。
+- `Root` is outside the parent UI tree. The window lays it out and renders it
+  into the swapchain at its logical size.
+- Input events are forwarded by the parent; coordinates are converted to the
+  window's logical space.
+- Focus, mouse hover and touch are forwarded. Touch is delivered as mouse events
+  but keeps its `IsTouch` marker, so gesture semantics (e.g. long-press to
+  select) are preserved.
 
-## 渲染与节流
+## Rendering and throttling
 
-- `BufferCount`：交换链槽位（默认 2），首次渲染前设置；
-- `ResolutionScale`：材质渲染倍率（0 = 自动跟随父级缩放）；
-- `SyncToVerticalBlank` / `RefreshRate`：按模拟刷新率节流；
-- 窗口不可见（自身或祖先隐藏）时降到 1fps，由 `UIWindow.TickHiddenWindows()` 驱动。
+- `BufferCount` — swapchain slots (default 2), must be set before the first draw.
+- `ResolutionScale` — material resolution multiplier (`0` follows the parent
+  scale automatically).
+- `SyncToVerticalBlank` / `RefreshRate` — throttle to the emulated refresh rate.
+- Hidden windows (self or an ancestor) drop to 1 fps, driven by
+  `UIWindow.TickHiddenWindows()`.
 
-## 事件
+## Events
 
-- 事件队列上限 `MaxQueuedEvents = 65536`，溢出时丢弃最旧一条；
-- `PollEvent(out evt, filter)` 支持按条件轮转取出；
-- 关闭、resize、焦点事件通过 `IWindow` 事件通知。
+- Queue cap is `MaxQueuedEvents = 65536`; on overflow the oldest event is dropped.
+- `PollEvent(out evt, filter)` pops matching events in rotation.
+- Close, resize and focus are raised through `IWindow` events.
 
-## 嵌套应用生命周期
+## Nested application lifetime
 
 ```csharp
 await window.RunNested(async (handle, args) =>
 {
-    Entry.AddFunc(ct => { /* 每个主线程 tick */ }, 60);
+    Entry.AddFunc(ct => { /* every main-thread tick */ }, 60);
     await Task.Delay(Timeout.Infinite, handle.Token);
 });
 ```
 
-- 句柄由 `Entry.Run` 创建；在已有应用上下文里是子句柄；
-- 窗口 `Dispose` 时取消该句柄，只停内层应用；
-- 必须在 `EntryHandle.Current != null` 的上下文里调用。
+- The handle is created by `Entry.Run`; inside an existing application context it
+  is a child handle.
+- Disposing the window cancels that handle, stopping only the inner application.
+- Must be called while `EntryHandle.Current != null`.

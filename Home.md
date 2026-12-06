@@ -1,27 +1,30 @@
 # -Line-Framework Wiki
 
-基于 .NET 的游戏 / 交互应用框架，重点在节奏游戏与自定义 UI。
+A C# game / interactive application framework built on .NET, with a focus on rhythm games
+and a custom container-based UI.
 
-## 从这里开始
+The wiki is organised from the outside in:
 
-- [快速开始](Getting-Started) —— 构建、运行示例、常用命令行参数
-- [UI 系统](UI-System) —— `UIContainer`、布局、内容缓存、裁剪
-- [ShaderContainer](ShaderContainer) —— 子树渲染到离屏材质
-- [UIWindow](UIWindow) —— UI 内部的嵌套窗口
-- [输入与手势](Input-and-Gestures) —— 鼠标 / 触摸 / 拖拽 / 惯性
-- [图形与虚拟设备](Graphics-and-VirtualGPU) —— 后端、资源所有权、fence
-- [Entry 与取消](Entry-and-Cancellation) —— 应用生命周期与多应用调度
-- [已知限制](Known-Limitations)
+1. **Getting started** — create a project, set up logging, mount application modules.
+2. **UI** — `UIContainer`, clipping, `ShaderContainer`, nested `UIWindow`s.
+3. **Input and audio** — current state; both are scheduled for a rewrite.
+4. **Framework internals** — what `Default.App` provides, then the abstraction layer underneath.
 
-## 项目结构
+## Start here
+
+- [Your First Project](Your-First-Project)
+- [Logging](Logging)
+- [Application Modules](Application-Modules)
+
+## Repository layout
 
 ```
-Line.Framework          Core：UI 抽象、布局、裁剪、输入事件、图形接口
-Line.Framework.Default  实现：SDL3 / Veldrid 后端、UIWidgets、App 模块
-SimpleGame              示例应用
+Line.Framework          Core: UI abstractions, layout, clipping, input events, graphics interfaces
+Line.Framework.Default  Implementations: SDL3 / Veldrid backends, UI widgets, App modules
+SimpleGame              Sample application
 ```
 
-## 状态
+## Status
 
-- 窗口系统、图形抽象、UIContainer UI 体系已完成
-- 音频系统重写尚未开始
+- Window system, graphics abstraction, UIContainer UI system: done
+- Input and audio: to be rewritten
