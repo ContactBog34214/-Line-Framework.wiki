@@ -40,7 +40,7 @@ var res = resourceModule.Resource;
 var system = audioModule.System;          // MiniaudioAudioSystem by default
 var device = system.CreateDevice(new AudioDeviceCreateInfo { Channels = 2, SampleRate = 48000 });
 var output = system.CreateOutput(device); // multi-output: CreateOutput(dev1, dev2, ...)
-output.Volume = 0.8d;                      // IVariableVolume: plain double property, 0..1
+output.Volume = 0.8d;                      // IVariableVolume: DynamicValue<double>, 0..1 (assignment works)
 
 var group = output.CreateGroup();
 var channel = system.CreateChannel(File.ReadAllBytes("music.mp3"));   // contract: Stream / byte[] (encoded or PCM)
@@ -51,9 +51,12 @@ audio.Volume = 0.7d;
 audio.Play();
 ```
 
-Volume is a plain double property everywhere (`Volume = 1.0d;`): `IVolume { double Volume { get; } }`,
-`IVariableVolume : IVolume { new double Volume { get; set; } }`. Devices, outputs, groups,
-audios and inputs all implement `IVariableVolume`.
+Volume is a `DynamicValue<double>` property everywhere: `IVolume { DynamicValue<double> Volume { get; } }`,
+`IVariableVolume : IVolume { new DynamicValue<double> Volume { get; set; } }`. Devices, outputs, groups,
+audios and inputs all implement `IVariableVolume`. You can assign a literal (`node.Volume = 1.0d;`),
+call `node.Volume.SetValue(0.5d)`, or bind a dynamic value
+(`node.Volume = new DynamicValue<double>(() => expr);`); read the current value with `node.Volume.Value`
+(clamped to 0..1, NaN as 1).
 
 Common additions:
 

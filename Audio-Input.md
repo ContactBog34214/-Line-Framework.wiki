@@ -47,7 +47,7 @@ through both `Read` and `OpenStream()` at the same time.
 | `Info`, `ChannelCount`, `SampleRate` | device description and negotiated format |
 | `State` (`Active` / `Lost`) | device state |
 | `IsRunning`, `Start()`, `Stop()` | whether frames are being accepted |
-| `Volume` (`double` 0..1) | input gain, applied after input plugins and before level metering / the ring buffer |
+| `Volume` (`DynamicValue<double>` 0..1) | input gain, applied after input plugins and before level metering / the ring buffer |
 | `FramesAvailable`, `Read(Span<float>)` | pull interleaved float32 frames (ring buffer drops oldest when full) |
 | `LevelsDb`, `GetLevels(Span<float>)` | peak dB per channel after input plugins |
 | `OpenStream()` | expose the input as a float32 PCM stream (for `CreateChannel`) |
