@@ -40,15 +40,20 @@ var res = resourceModule.Resource;
 var system = audioModule.System;          // MiniaudioAudioSystem by default
 var device = system.CreateDevice(new AudioDeviceCreateInfo { Channels = 2, SampleRate = 48000 });
 var output = system.CreateOutput(device); // multi-output: CreateOutput(dev1, dev2, ...)
-output.Volume.SetValue(0.8f);
+output.Volume = 0.8d;                      // IVariableVolume: plain double property, 0..1
 
 var group = output.CreateGroup();
-var channel = system.CreateChannel("music.mp3");   // also Stream / byte[] / PCM stream overloads
+var channel = system.CreateChannel(File.ReadAllBytes("music.mp3"));   // contract: Stream / byte[] (encoded or PCM)
+// miniaudio convenience: ((MiniaudioAudioSystem)system).CreateChannel("music.mp3")
 var audio = channel.CreateAudio(output, group);    // bound to this Output for its whole life
 audio.Loop.SetValue(true);
-audio.Volume.SetValue(0.7f);
+audio.Volume = 0.7d;
 audio.Play();
 ```
+
+Volume is a plain double property everywhere (`Volume = 1.0d;`): `IVolume { double Volume { get; } }`,
+`IVariableVolume : IVolume { new double Volume { get; set; } }`. Devices, outputs, groups,
+audios and inputs all implement `IVariableVolume`.
 
 Common additions:
 

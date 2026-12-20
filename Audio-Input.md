@@ -47,6 +47,7 @@ through both `Read` and `OpenStream()` at the same time.
 | `Info`, `ChannelCount`, `SampleRate` | device description and negotiated format |
 | `State` (`Active` / `Lost`) | device state |
 | `IsRunning`, `Start()`, `Stop()` | whether frames are being accepted |
+| `Volume` (`double` 0..1) | input gain, applied after input plugins and before level metering / the ring buffer |
 | `FramesAvailable`, `Read(Span<float>)` | pull interleaved float32 frames (ring buffer drops oldest when full) |
 | `LevelsDb`, `GetLevels(Span<float>)` | peak dB per channel after input plugins |
 | `OpenStream()` | expose the input as a float32 PCM stream (for `CreateChannel`) |
@@ -76,8 +77,8 @@ through both `Read` and `OpenStream()` at the same time.
 - If the input stream underruns while playing through a channel, the mixer writes
   silence for the missing frames and continues when data arrives (no blocking of
   the mixing thread).
-- Input plugins run inside the capture callback (`PushFrames`), on the frames
-  before they enter the ring buffer.
+- Input plugins and the input `Volume` run inside the capture callback (`PushFrames`),
+  on the frames before they enter the ring buffer and level metering.
 
 ## Device loss
 

@@ -16,11 +16,12 @@ var output = system.CreateOutput(device);              // multi-output: CreateOu
 var group  = output.CreateGroup();                     // bus under the output root
 var sub    = output.CreateGroup(group);                // child bus (optional)
 
-sub.Volume.SetValue(0.5f);                             // relative gain (null = 1.0 pass-through)
-output.Volume.SetValue(0.8f);                          // root gain
-device.Volume.SetValue(1f);                            // device gain, applied after the root gain
+sub.Volume = 0.5d;                                     // relative gain (default 1.0)
+output.Volume = 0.8d;                                  // root gain
+device.Volume = 1.0d;                                  // device gain, applied after the root gain
 
-var channel = system.CreateChannel("music.mp3");
+var channel = system.CreateChannel(File.ReadAllBytes("music.mp3")); // contract: Stream/byte[]
+// or miniaudio path convenience: ((MiniaudioAudioSystem)system).CreateChannel("music.mp3")
 var audio   = channel.CreateAudio(output, sub);        // group must belong to the same output
 audio.Play();
 ```
@@ -33,7 +34,7 @@ audio.Play();
 - `Info` (device description, including the resolved id), `Channels`,
   `SampleRate` (actual negotiated format).
 - `State`: `Active` / `Lost`; `Lost` / `Recovered` events (posted on the logic thread).
-- `Volume`: 0..1 device-level gain applied after `IAudioOutput.Volume`.
+- `Volume` (`double`, 0..1): device-level gain applied after `IAudioOutput.Volume`.
 - Disposal is independent: `Output.Dispose` does **not** dispose the device; the
   creator disposes devices explicitly.
 
@@ -48,7 +49,7 @@ See [Audio Backends](Audio-Backends) for device ids and device-loss behaviour.
 - Multi-output: one device is the clock (renders the mix and fills the other
   devices' queues). If the clock device is lost the next active device takes
   over; when all devices are lost a silent clock keeps the tree advancing.
-- `Volume` (root gain), `CreateGroup(parent = null)`, `Devices`, `ChannelCount`,
+- `Volume` (root gain, `double` 0..1), `CreateGroup(parent = null)`, `Devices`, `ChannelCount`,
   `LevelsDb` / `GetLevels(Span<float>)` (final device mix, includes the clock
   device's `Volume`).
 - `Dispose` disposes the whole group/audio tree; it does not dispose devices.
@@ -58,9 +59,9 @@ See [Audio Backends](Audio-Backends) for device ids and device-loss behaviour.
 - `Output` (read-only), `Parent` (reparenting only inside the same Output;
   cannot parent to own descendants; null = under the output root),
   `Children`, `Audios` (weak snapshot of attached audios).
-- `Volume` (`DynamicValue<float?>`, 0..1): `null` = relative inheritance
-  (1.0 pass-through), `0` = mute.
-  `EffectiveVolume = EffectiveVolume(parent) * (Volume ?? 1.0f)`.
+- `Volume` (`double`, 0..1, default 1.0): relative gain; `1.0` is pass-through, `0` mutes.
+  `EffectiveVolume = EffectiveVolume(parent) * Volume` (recalculated down the subtree on change).
+  Direct assignment: `group.Volume = 0.5d;`.
 - `LevelsDb`: the group's own final output (after its plugins and its volume).
 - `AddPlugin` / `RemovePlugin`: effects applied to the whole subtree.
 - `Dispose` disposes child groups, attached audios and plugin attachments, and
@@ -73,7 +74,8 @@ See [Audio Backends](Audio-Backends) for device ids and device-loss behaviour.
   but only to a group of the same Output.
 - Control: `Play(restart = false)`, `Pause()`, `Stop()`, `Position` (seek),
   `State` (`Playing` / `Paused` / `Stopped`), `Length` (source duration).
-- `Volume` (0..1), `Speed` (rate multiplier, >0), `Pitch` (semitones), `Loop`.
+- `Volume` (`double` 0..1, `= 0.7d;`), `Speed` (rate multiplier, >0, DynamicValue),
+  `Pitch` (semitones, DynamicValue), `Loop` (DynamicValue).
   Speed and Pitch are resampling-based: changing speed changes pitch too
   (`Speed × 2^(Pitch/12)`). There is no pitch-preserving tempo.
 - `Ended`: fires when a non-looping playback reaches the end naturally (posted

@@ -87,7 +87,7 @@ backend as `Output.System` etc.
 using var scene = new VirtualAudioSystem(rootSystem, "Scene");
 var dev = scene.CreateDevice();                 // created via rootSystem
 var outA = scene.CreateOutput(dev);             // owned by the wrapper
-var ch = scene.CreateChannel("sfx.wav");        // owned by the wrapper
+var ch = scene.CreateChannel(File.ReadAllBytes("sfx.wav"));   // owned by the wrapper
 // ...
 scene.Dispose();                                // disposes those objects, rootSystem stays alive
 ```

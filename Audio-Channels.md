@@ -7,8 +7,11 @@ state and settings.
 ## Quick start
 
 ```csharp
-// encoded file / stream / bytes → decoded file channel (incremental decode)
-var channel = system.CreateChannel("music.mp3");            // or Stream / byte[]
+// The IAudioSystem contract creates channels from Stream or byte[] only
+// (encoded audio → decoded file channel; PCM stream/bytes → PCM channel).
+var channel = system.CreateChannel(File.ReadAllBytes("music.mp3"));   // or CreateChannel(Stream)
+// miniaudio backend convenience for a file path (not part of IAudioSystem):
+//   var channel = new MiniaudioAudioSystem().CreateChannel("music.mp3");
 // optional: choose the decoder's output sample format before playback starts
 if (channel is MiniaudioFileChannel file)
     file.DecodeFormat = AudioFormat.Int16;                  // null = default Float32
@@ -37,8 +40,9 @@ describes how the stream bytes are encoded.
 
 ## File channels (`MiniaudioFileChannel`)
 
-- `CreateChannel(path)` / `CreateChannel(Stream)` / `CreateChannel(byte[])` return
-  a `MiniaudioFileChannel : MiniaudioChannel` on the miniaudio backend.
+- `CreateChannel(Stream)` / `CreateChannel(byte[])` (the `IAudioSystem` contract; path is
+  miniaudio's own convenience overload) return a `MiniaudioFileChannel : MiniaudioChannel`
+  on the miniaudio backend.
 - Decoding is **incremental**: the `MiniaudioDecodeStream` inside holds a
   miniaudio decoder session and a growing `MemoryStream`; chunks (~2048 frames)
   are decoded as playback (or seeking) requires them. `DecodedBytes` exposes the
