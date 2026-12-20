@@ -6,8 +6,10 @@ and a custom container-based UI.
 The wiki is organised from the outside in:
 
 1. **Getting started** — create a project, set up logging, mount application modules.
-2. **UI** — `UIContainer`, clipping, `ShaderContainer`, nested `UIWindow`s.
-3. **Input and audio** — current state; both are scheduled for a rewrite.
+2. **UI** — `UIContainer`, clipping, `ShaderContainer`, nested `UIWindow`s,
+   `UIRootContainer` / rendering, text.
+3. **Input and audio** — modular input handlers and the `IAudioSystem` node tree
+   (miniaudio backend, plugins, input capture, recording).
 4. **Framework internals** — what `Default.App` provides, then the abstraction layer underneath.
 
 ## Start here
@@ -27,4 +29,8 @@ SimpleGame              Sample application
 ## Status
 
 - Window system, graphics abstraction, UIContainer UI system: done
-- Input and audio: to be rewritten
+- Input system (modular handlers + UI input tree): done
+- Text system (HarfBuzz shaping + Skia colour glyphs): done
+- Audio system (`IAudioSystem` node tree + miniaudio backend): done
+- UI rendering (`UIRootContainer`, arbitrary root/target rendering, offscreen
+  triple-buffer presentation): done

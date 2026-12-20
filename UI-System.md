@@ -3,10 +3,23 @@
 The UI is a tree of `UIContainer`s. A container is both a widget and the boundary
 for layout, clipping and composition of its children.
 
-## Building a tree
+## Root container
+
+A UI tree is rooted at a `UIRootContainer : UIContainer` rather than a plain
+`UIContainer`. It adds what only a root needs:
+
+- `SourceIM`: which `InputManager` feeds the root input tree (`null` = host's
+  default, i.e. `InputModule.Input`); setting it reconnects input delivery.
+- `ConnectInput(...)` / `DisconnectInput()` / `IngressScale`: wire the root
+  `UIInputManager` to an input source.
+- `RequestFocus(point)` / `TryConsumeFocusRequest(out point)`: focus request
+  queue written by the input thread, consumed by the render thread.
+
+`UIModule.Root` is a ready-made root. You can also create your own and pass it to
+`UIRendererModule.Render(root, swapchain)` — see [UI Rendering](UI-Renderer).
 
 ```csharp
-var root = new UIContainer { Name = "root" };
+var root = new UIRootContainer { Name = "root" };
 
 root.AddChild(new UIBox
 {
@@ -63,6 +76,8 @@ the content cache, so fades and spin animations are cheap.
 
 ## Next
 
+- [Text](Text)
+- [UI Rendering](UI-Renderer)
 - [Clipping](Clipping)
 - [ShaderContainer](ShaderContainer)
 - [Nested Windows](UIWindow)

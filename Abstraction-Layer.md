@@ -19,22 +19,32 @@ platform                     SDL3 / Veldrid / Vulkan
 ## What the core owns
 
 - **Entry and cancellation** — `Entry`, `EntryHandle`, main-thread pump.
-- **Input model** — `Manager`, event types, `IWindow` / `IHost` / `IMouse` /
+- **Input model** — `InputManager`, `InputHandler` dispatch chain, event types,
+  `UIInputManager` per-widget input tree, `IWindow` / `IHost` / `IMouse` /
   `ITouch` / `IKey` / `ICursor`.
 - **Graphics contracts** — `IGraphicsDevice`, `IResourceFactory`,
   `ICommandList`, `ISwapchain`, `IPipeline`, textures, buffers, layouts, fences.
-- **UI** — `UIContainer`, `UIView`, `UIWidget`, layout pipeline, content cache,
-  clipping types.
-- **Virtual devices** — `VirtualGPUDevice` derives a child device from a parent
-  so UI layers can own their own resources without knowing the backend.
+- **UI** — `UIContainer`, `UIRootContainer`, `UIView`, `UIWidget`, layout
+  pipeline, content cache, clipping types, text layout (`ITextLayout`,
+  `TextGrapheme`).
+- **Audio contracts** — `IAudioSystem`, `IAudioDevice`, `IAudioOutput`,
+  `IAudioGroup`, `IAudio`, `IAudioChannel`, `IAudioInput`, `IAudioPlugin`;
+  software mixer + WAV writer live in `Line.Framework.Virtual.Audio` /
+  `Line.Framework.Audio`.
+- **Virtual devices** — `VirtualGPUDevice` and `VirtualAudioSystem` derive a
+  child object from a parent so layers can own their own resources without
+  knowing the backend.
 
 ## What the default layer provides
 
 - `Application` / `AppModule` / `AppThread` — module composition and threading.
 - `SDL3WindowModule` + `SDL3Window` — window thread and event pump.
 - `VeldridGPUModule` / `SDL3GPUModule` — swapchains and command submission.
-- `UIModule`, `UIRendererModule`, `ResourceModule` — UI focus, rendering, assets.
+- `UIModule`, `UIRendererModule`, `ResourceModule`, `AudioModule` — UI root /
+  rendering, assets, audio (miniaudio by default).
 - Widgets: `UIBox`, `UIText`, `UIInput`, `ShaderContainer`, `UIWindow`.
+- Input handlers: `MouseHandler`, `KeyboardHandler`, `TouchHandler`; text
+  rasteriser (HarfBuzz + Skia); miniaudio backend (`MiniaudioAudioSystem`).
 
 ## Why the split
 

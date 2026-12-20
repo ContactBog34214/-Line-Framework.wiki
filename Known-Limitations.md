@@ -34,7 +34,36 @@
 
 ## Audio
 
-- The audio system is still the old implementation; the rewrite has not started.
+- **Tempo**: `AudioCapabilities.Tempo` is not implemented; speed / pitch are
+  resampling-based, so changing speed also changes pitch.
+- **Streaming channel memory**: a non-seekable stream channel keeps every frame
+  it has read in memory (positions refer to the source timeline); a long-running
+  loopback grows linearly (~384 KB/s for 2 ch / 48 kHz).
+- **Device enumeration** is a snapshot: newly plugged devices are not announced
+  (a `GetDevices()` call is needed). Device-loss recovery itself is implemented.
+- **Plugins**: the same stateful plugin instance attached to several nodes is not
+  rejected (give each node its own instance); the plugin set is limited to
+  Gain / Pan / LowPass / HighPass / Delay / Speed.
+- **Recording**: `WavWriterStream` writes 32-bit float WAV only and rejects data
+  beyond the RIFF 32-bit limit (~4 GB).
+- **Default input format**: `CreateInput()` with `-1` lets miniaudio choose the
+  device-native format (e.g. 2 ch / 192 kHz on some devices); pass explicit
+  `Channels` / `SampleRate` to force a rate.
+- **No automated tests** yet; verification is done via `SimpleGame` and ad-hoc
+  console programs.
+
+## UI Rendering
+
+- `UIRendererModule` builds one pipeline for the output format of its initial
+  swapchain; rendering to a target/swapchain with a different colour format
+  throws `ArgumentException`.
+- `ContinueWhenSwap` still uses the old direct-draw path (no offscreen material
+  presentation).
+- Frame pacing: the render tick runs at `1 / FramePerSecond`, and a round that
+  overruns the interval causes the next scheduled dispatch to be skipped (the
+  frame period is quantised to whole intervals).
+- `UIWindow` still keeps its own focus-request queue instead of using the
+  `UIRootContainer` one.
 
 ## Platform
 

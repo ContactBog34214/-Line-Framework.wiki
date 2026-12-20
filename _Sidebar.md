@@ -5,11 +5,13 @@
 
 **UI**
 - [UI System](UI-System)
+- [Text](Text)
+- [UI Rendering](UI-Renderer)
 - [Clipping](Clipping)
 - [ShaderContainer](ShaderContainer)
 - [Nested Windows](UIWindow)
 
-**Input and Audio (planned)**
+**Input and Audio**
 - [Input](Input)
 - [Audio](Audio)
 

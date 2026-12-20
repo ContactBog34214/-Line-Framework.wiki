@@ -22,6 +22,8 @@ Rules:
   `app.Invoke(...)` for the application thread, `gpuModule.OnGpuThread(...)` for
   the GPU thread.
 - Threads registered with the application are stopped together during shutdown.
+- `AppThread.OnDone` runs on the thread that executed the round: the worker thread
+  for threads with their own OS thread, the application thread for inline threads.
 
 ## Lifecycle
 
