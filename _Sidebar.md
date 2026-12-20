@@ -11,9 +11,18 @@
 - [ShaderContainer](ShaderContainer)
 - [Nested Windows](UIWindow)
 
-**Input and Audio**
+**Input**
 - [Input](Input)
+- [Input Handlers](Input-Handlers)
+- [UI Input Tree](UI-Input-Tree)
+
+**Audio**
 - [Audio](Audio)
+- [Audio Graph](Audio-Graph)
+- [Audio Channels](Audio-Channels)
+- [Audio Plugins](Audio-Plugins)
+- [Audio Input](Audio-Input)
+- [Audio Backends](Audio-Backends)
 
 **Framework Internals**
 - [Application & Threads](Application-and-Threads)

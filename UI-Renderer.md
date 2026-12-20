@@ -8,6 +8,23 @@ Rendering the UI is split into two modules:
   vertices and draws them; by default it renders `UIModule.Root` to
   `GPUModule.MainSwapchain` on the render thread.
 
+## Quick start
+
+```csharp
+app.AddModule(new UIModule());
+app.AddModule(new UIRendererModule { FramePerSecond = 960 });
+
+// Default: every render tick draws ui.Root to gpuModule.MainSwapchain automatically.
+
+// Render another root container to a swapchain (presents) …
+renderer.Render(myRoot, swapchain);
+// … or directly to an offscreen target (no present; caller presents).
+renderer.Render(myRoot, renderTarget);
+
+// When a swapchain is retired:
+renderer.ReleaseSwapchain(swapchain);
+```
+
 ## Root container (`UIRootContainer`)
 
 `UIModule.Root` (and `UIWindow.Root`) is a `UIRootContainer : UIContainer`:

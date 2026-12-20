@@ -3,6 +3,43 @@
 The UI is a tree of `UIContainer`s. A container is both a widget and the boundary
 for layout, clipping and composition of its children.
 
+## Quick start
+
+Mount the UI modules after the window, GPU device and input modules:
+
+```csharp
+app.AddModule(new InputModule());
+app.AddModule(new UIModule());                                  // owns Root (UIRootContainer) + Scale
+app.AddModule(new UIRendererModule { FramePerSecond = 960 });  // draws Root to the main swapchain each tick
+app.AddModule(new ResourceModule());
+
+// The UI tree is owned by the render thread: build it there.
+gpuModule.OnGpuThread(() => BuildUI(resourceModule.Resource), "build UI");
+
+void BuildUI(ResourceManager res)
+{
+    var root = ui.Root;
+    ui.Root.Scale = 1.5f;
+
+    root.AddChild(new UIBox
+    {
+        color = new RgbaFloat(0.09f, 0.09f, 0.12f, 1f),
+        Position = new Coord2(Vector2.Zero, Vector2.Zero),
+        Size = new Coord2(Vector2.Zero, Vector2.One),            // fill the root
+        TouchMode = TouchMode.None,
+    });
+
+    root.AddChild(new UIText(res)
+    {
+        FontId = ["Noto Sans SC", "Gen Jyuu Gothic"],            // fallback order
+        FontSize = 48,
+        Text = "Hello",
+        Position = new Coord2(new Vector2(40, 40), Vector2.Zero),
+        Size = new Coord2(new Vector2(600, 80), Vector2.Zero),
+    });
+}
+```
+
 ## Root container
 
 A UI tree is rooted at a `UIRootContainer : UIContainer` rather than a plain

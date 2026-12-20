@@ -4,6 +4,26 @@ Text layout is split the same way as the rest of the framework: the core defines
 contracts and the layout algorithm, `Default` provides the font backend
 (HarfBuzz + Skia).
 
+## Quick start
+
+```csharp
+var title = new UIText(res)          // needs a ResourceManager (fonts are "Font" resources)
+{
+    FontId = ["Noto Sans SC", "Gen Jyuu Gothic"],   // list = fallback order
+    FontSize = 48,
+    color = new RgbaFloat(1f, 1f, 1f, 1f),
+    Text = "Hello 世界 😀",
+    Position = new Coord2(new Vector2(40, 40), Vector2.Zero),
+    Size = new Coord2(new Vector2(600, 80), Vector2.Zero),
+};
+root.AddChild(title);
+```
+
+- `FontId` is a list of font resource ids (or family-name aliases registered via
+  `ResourceManager.AddAlias`); the first font containing the glyph wins.
+- `UIText` wraps and lays out text automatically; `Text` is a `DynamicValue<string>`.
+- `UIInput` uses the same font provider (and uses `FontId` the same way).
+
 ## Core (`Line.Framework/UI/Text`)
 
 - `ITextLayout` / `DefaultTextLayout`: shaping-aware layout result

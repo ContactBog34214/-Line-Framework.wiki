@@ -1,82 +1,62 @@
 # Input
 
-Input is split into three layers:
+Input is split into layers:
 
 ```
 SDL3 event pump (WindowModule / InputModule thread)
   └── InputManager            core: handlers registered by group, dispatch + RawEvent
         ├── MouseHandler / KeyboardHandler / TouchHandler / (custom handlers)
-        └── UIInputManager      per-widget input tree (attached to root container)
+        └── UIInputManager      per-widget input tree (attached to the root container)
               └── widget UIInputManager → children …
 ```
 
-## Modular InputManager
+Parts of the system:
 
-- `InputManager` only dispatches events. Capabilities come from registered
-  `InputHandler`s: each handler declares the abstract event types and/or raw
-  native event types it consumes; events are offered in registration order and a
-  handler returning `true` consumes the event.
-- One handler per `Group` (group defaults to the handler's type).
-- `InputManager.RawEvent` fires after handler dispatch for every event (used by
-  UI input trees and listeners); `OnUnknown` receives events no handler consumed.
-- Handler state (cursor positions, pressed keys, touches) is stored in the
-  handler and read via `IHost` / `LegacyInputManager`.
+- [Input Handlers](Input-Handlers) — the modular `InputManager` / `InputHandler` dispatch
+  chain, the built-in mouse / keyboard / touch handlers, and the `LegacyInputManager`
+  facade.
+- [UI Input Tree](UI-Input-Tree) — per-widget `UIInputManager`, `UIWidgetInput`,
+  root input wiring, click-to-focus and `UIInput` gestures.
 
-Built-in handlers live in `Line.Framework.Default/IO/Input`:
-`MouseHandler`, `KeyboardHandler`, `TouchHandler` (plus `ChildUIInputHandler` and
-UI handlers used by widgets).
+## Quick start
 
-`InputModule`:
+Mount `InputModule` after `WindowModule` (and before `UIModule`):
 
-- Pumps the window event stream into `InputModule.Input` on its own thread.
-- `AutoMountDefaultHandlers` (default `false`) mounts the mouse / keyboard / touch
-  handlers; otherwise register your own with `Input.RegisterHandler(...)`.
-- `LegacyInputManager` (`InputModule.Legacy`, also `IHost.Input`) is a facade
-  over the modular manager: old call sites keep working; calling a member whose
-  handler is not mounted throws `NotSupportedException` instead of silently doing
-  nothing.
+```csharp
+app.AddModule(new WindowModule(...));        // SDL3WindowModule
+app.AddModule(new InputModule { AutoMountDefaultHandlers = true });
+app.AddModule(new UIModule());               // its root container connects to InputModule.Input
+```
 
-## UI input tree
+`AutoMountDefaultHandlers` defaults to `false`: register only the handlers you need.
 
-- Every widget that touches input gets its own `UIInputManager`
-  (`widget.Input.UIManager`, lazily created). `UIInputManager.Dispatch` runs the
-  local handlers and then forwards the event to every child manager that is
-  interested (`OnlyHandledEvents`, `AcceptEvent` provide filtering).
-- Managers are attached to the parent container's manager; removing / reparenting
-  a widget updates the tree.
-- A **root container** (`UIRootContainer`) connects its root `UIInputManager` to
-  an `InputManager` (`ConnectInput(source, ingressScale, pointerPosition)`).
-  Events are converted by `IngressScale` into UI coordinates before entering the
-  tree. The root's `SourceIM` selects which `InputManager` feeds it; `null` means
-  the host decides (the `UIModule` connects it to its `InputModule.Input`).
-- `UIWidgetInput` gives widgets cursor position (screen and local space, inverse
-  of the view matrix), wheel delta, key / mouse state; `CursorInside` shares the
-  same hit test as `UIWidget.HitTest`.
-- Nested windows (`UIWindow`) run their own input tree: `WindowInputBridge`
-  converts parent events to the window's logical space and feeds the nested
-  `InputManager`.
+```csharp
+inputModule.Input.RegisterHandler(new MouseHandler());
+inputModule.Input.RegisterHandler(new KeyboardHandler());
+inputModule.Input.RegisterHandler(new TouchHandler());
+```
 
-## UIInput gestures
+Read state or subscribe to events:
 
-| Gesture | Result |
-| --- | --- |
-| Click (mouse or touch, movement ≤ 6 px) | Focus the widget |
-| Drag while unfocused | Pan the view, with inertia on release |
-| Mouse drag while focused | Select text |
-| Touch long-press (≈450 ms) then drag | Select text |
-| Mouse wheel | Inertial scrolling |
+```csharp
+var input = inputModule.Legacy;              // IInputRoot facade (also IHost.Input)
+Vector2 cursor = input.CursorPosition;
+input.CursorDown += c => { /* pointer down */ };
 
-Scrolling and panning use `InertialValue`, which is frame-rate independent.
+// Modular API (same underlying state):
+inputModule.Input.RawEvent += e => { /* every event, after handler dispatch */ };
+inputModule.Input.TryGetHandler<MouseHandler>(out var mouse);
+bool down = mouse.IsMouseButtonDown(MouseButton.Left);
+```
 
-## Focus
-
-- Click focus is requested on the input thread (`UIRootContainer.RequestFocus`)
-  and consumed on the render thread (`TryConsumeFocusRequest` → `FocusAt`) because
-  hit testing reads the layout snapshot owned by the render thread.
-- `UIModule` attaches the click detection to the pointer handlers of the
-  currently active input source (`Root.SourceIM ?? InputModule.Input`), so a
-  custom `SourceIM` also drives click-to-focus.
-- `GetWidgetAt(point)`, `Focus`, `AddPersistentFocus` etc. are on `UIContainer`.
+- `inputModule.Legacy` forwards to the handlers registered on `InputModule.Input`.
+  Calling a facade member whose handler is not mounted throws `NotSupportedException`
+  instead of silently doing nothing.
+- UI widgets do not touch `InputManager` directly: each widget gets its own
+  `UIInputManager`, descending from the root container's manager
+  (see [UI Input Tree](UI-Input-Tree)).
+- A root container can be fed by a different source via
+  `UIRootContainer.SourceIM` / `ConnectInput(...)` (see [UI Input Tree](UI-Input-Tree)).
 
 ## Known gaps
 

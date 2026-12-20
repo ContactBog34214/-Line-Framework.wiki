@@ -3,7 +3,7 @@
 `ShaderContainer` renders its subtree into an offscreen material with custom
 vertex / fragment shaders, then composites that material as a single quad.
 
-## Creating one
+## Quick start
 
 ```csharp
 var box = new ShaderContainer(

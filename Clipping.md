@@ -1,5 +1,7 @@
 # Clipping
 
+## Quick start
+
 Clipping is expressed with `UIClipItem`, a layout pipeline item that writes a clip
 rectangle onto the child views.
 

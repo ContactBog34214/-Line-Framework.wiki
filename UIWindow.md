@@ -3,6 +3,8 @@
 `UIWindow` is a `UIWidget`, an `IWindow`, an `IGraphicsDevice` and an `IHost` at
 the same time. It opens another window layer inside a UI.
 
+## Quick start
+
 ```csharp
 var window = new UIWindow(
     parentDevice: gpuModule.Device,
